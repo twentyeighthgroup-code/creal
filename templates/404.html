@@ -1,0 +1,15 @@
+
+{% extends 'base.html' %}
+{% block title %}404 — Creal{% endblock %}
+{% block content %}
+<div class="err-wrap">
+  <div class="err-card glass">
+    <img src="{{ url_for('static', filename='logo.png') }}" alt="Creal">
+    <div class="err-code">404</div>
+    <p style="color:var(--text-dim);margin:0.8rem 0 1.6rem">
+      {% if session.get('language') == 'en' %}This page doesn't exist — or the Creal was deleted.{% else %}Такой страницы нет — или этот Creal был удалён.{% endif %}
+    </p>
+    <a href="/" class="btn"><i class="fas fa-house"></i> {% if session.get('language') == 'en' %}Back to feed{% else %}Вернуться в ленту{% endif %}</a>
+  </div>
+</div>
+{% endblock %}
