@@ -1,0 +1,50 @@
+
+{% extends 'base.html' %}
+{% block title %}Creal | Вход{% endblock %}
+{% block content %}
+<div class="auth-wrap">
+  <div class="bg-orb orb-1"></div>
+  <div class="bg-orb orb-2"></div>
+  <div class="auth-lang">
+    <button type="button" data-alang="ru">RU</button>
+    <button type="button" data-alang="en">EN</button>
+  </div>
+  <div class="auth-card">
+    <img class="auth-logo" src="{{ url_for('static', filename='logo.png') }}" alt="Creal">
+    <h1 class="auth-title" data-i18n="login_title">С возвращением!</h1>
+    <p class="auth-subtitle" data-i18n="login_sub">Войдите, чтобы листать ленту Creal</p>
+    {% if error %}<div class="error-alert"><i class="fas fa-exclamation-circle"></i><span>{{ error }}</span></div>{% endif %}
+    <div id="authError" class="error-alert" style="display:none"><i class="fas fa-exclamation-circle"></i><span></span></div>
+    <form id="authForm" action="/login" method="POST">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <div class="form-group">
+        <label class="form-label" for="username" data-i18n="username">Имя пользователя</label>
+        <div class="input-wrapper">
+          <input id="username" name="username" class="form-control" type="text" autocomplete="username" required data-i18n-ph="username_ph" placeholder="Ваше имя">
+          <i class="fas fa-user input-icon"></i>
+        </div>
+      </div>
+      <div class="form-group">
+        <label class="form-label" for="password" data-i18n="password">Пароль</label>
+        <div class="input-wrapper">
+          <input id="password" name="password" class="form-control" type="password" autocomplete="current-password" required data-i18n-ph="password_ph" placeholder="Ваш пароль">
+          <i class="fas fa-lock input-icon"></i>
+          <button type="button" class="toggle-password" tabindex="-1"><i class="fas fa-eye"></i></button>
+        </div>
+      </div>
+      <button type="submit" class="btn"><i class="fas fa-right-to-bracket"></i> <span data-i18n="login_btn">Войти</span></button>
+    </form>
+    <div id="demoHint" class="demo-hint">
+      <i class="fas fa-wand-magic-sparkles" style="color:var(--accent-blue)"></i>
+      <span data-i18n-html="demo_hint">Демо-доступ: <code>tegcompany_admin</code> / <code>admin123</code> — нажмите, чтобы заполнить</span>
+    </div>
+    <div class="auth-foot">
+      <span data-i18n="no_account">Ещё нет аккаунта?</span> <a href="/register" data-i18n="register_link">Создать аккаунт</a>
+    </div>
+  </div>
+</div>
+{% endblock %}
+{% block scripts %}
+<script>window.AUTH_BOOT = { page: 'login', lang: "{{ session.get('language', 'ru') }}" };</script>
+<script src="{{ url_for('static', filename='js/auth.js') }}?v=2.0"></script>
+{% endblock %}
