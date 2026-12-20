@@ -28,13 +28,13 @@ const I18N = {
     saved_add: 'Добавлено в сохранённые', saved_remove: 'Удалено из сохранённых',
     creal_deleted: 'Creal удалён.', post_deleted: 'Пост удалён.', comment_deleted: 'Комментарий удалён.',
     follow_toast: 'Подписка оформлена!', unfollow_toast: 'Вы отписались.',
-    error_network: 'Ошибка сети. Попробуйте ещё раз.', video_missing: 'Видео недоступно',
-    comments_title: 'Комментарии', no_comments: 'Пока нет комментариев. Будьте первым!',
+    error_network: 'Ошибка сети. Попробуйте ещё раз.', feed_error: 'Не удалось загрузить ленту', feed_error_hint: 'Проверьте подключение или попробуйте позже.', retry: 'Повторить', video_missing: 'Видео недоступно',
+    section_error: 'Не удалось загрузить данные.', comments_title: 'Комментарии', no_comments: 'Пока нет комментариев. Будьте первым!',
     comment_ph: 'Добавить комментарий…', send: 'Отправить',
-    upload_title: 'Новый Creal', drop_hint: 'Перетащите видео сюда или нажмите', drop_formats: 'MP4, MOV, WEBM · до 50 МБ · вертикальное 9:16 — идеально',
+    upload_title: 'Новый Creal', drop_hint: 'Перетащите видео сюда или нажмите', drop_formats: 'MP4, MOV, WEBM · до 50 МБ и 3 минут · вертикальное 9:16 — идеально',
     change_video: 'Заменить видео', desc_ph: 'Опишите ваш Creal… Добавьте #хэштеги, чтобы попасть в тренды',
     sound_ph: 'Название звука (необязательно)', publish: 'Опубликовать', uploading: 'Публикация…',
-    too_big: 'Файл больше 50 МБ.', bad_format: 'Разрешены только MP4, MOV, WEBM.',
+    too_big: 'Файл слишком большой. Выберите видео меньше 50 МБ.', bad_format: 'Неверный формат. Выберите MP4, MOV или WEBM.', empty_video: 'Файл пуст. Выберите другое видео.', upload_busy: 'Дождитесь завершения публикации.', upload_failed: 'Не удалось опубликовать видео. Попробуйте ещё раз.', upload_progress: 'Загрузка', upload_processing: 'Видео отправлено, ожидаем ответ сервера…', previous_file: 'Предыдущее видео осталось выбранным.',
     tags_suggest: 'Популярные хэштеги:', published: 'Creal опубликован!',
     posts_title: 'Лента постов', composer_title_ph: 'Заголовок публикации', composer_content_ph: 'Что нового? Поделитесь мыслями…',
     publish_post: 'Опубликовать', save_post: 'Сохранить', cancel: 'Отмена', empty_posts: 'Пока нет постов. Будьте первым!',
@@ -56,7 +56,7 @@ const I18N = {
     nothing_found: 'Ничего не найдено.', search_hint: 'Введите запрос: имя автора, #хэштег или слова из поста',
     shortcuts_title: 'Горячие клавиши', key_nav: 'Листать ленту', key_play: 'Пауза / воспроизведение',
     key_mute: 'Звук вкл/выкл', key_like: 'Лайк', key_comments: 'Комментарии', key_search: 'Поиск', key_close: 'Закрыть окно',
-    close: 'Закрыть', confirm: 'Подтвердить', avatar_updated: 'Аватар обновлён!',
+    close: 'Закрыть', confirm: 'Подтвердить', avatar_hint: 'Загрузить аватар (до 8 МБ; для анимации используется первый кадр)', avatar_updated: 'Аватар обновлён!',
     km: 'тыс', mm: 'млн', double_tap_hint: 'Двойной тап — лайк ❤',
   },
   en: {
@@ -73,13 +73,13 @@ const I18N = {
     saved_add: 'Added to Saved', saved_remove: 'Removed from Saved',
     creal_deleted: 'Creal deleted.', post_deleted: 'Post deleted.', comment_deleted: 'Comment deleted.',
     follow_toast: 'Following!', unfollow_toast: 'Unfollowed.',
-    error_network: 'Network error. Try again.', video_missing: 'Video unavailable',
-    comments_title: 'Comments', no_comments: 'No comments yet. Be the first!',
+    error_network: 'Network error. Try again.', feed_error: 'Could not load the feed', feed_error_hint: 'Check your connection or try again later.', retry: 'Try again', video_missing: 'Video unavailable',
+    section_error: 'Could not load this content.', comments_title: 'Comments', no_comments: 'No comments yet. Be the first!',
     comment_ph: 'Add a comment…', send: 'Send',
-    upload_title: 'New Creal', drop_hint: 'Drag a video here or click', drop_formats: 'MP4, MOV, WEBM · up to 50 MB · vertical 9:16 is perfect',
+    upload_title: 'New Creal', drop_hint: 'Drag a video here or click', drop_formats: 'MP4, MOV, WEBM · up to 50 MB and 3 minutes · vertical 9:16 is perfect',
     change_video: 'Replace video', desc_ph: 'Describe your Creal… Add #hashtags to trend',
     sound_ph: 'Sound name (optional)', publish: 'Publish', uploading: 'Publishing…',
-    too_big: 'File exceeds 50 MB.', bad_format: 'Only MP4, MOV, WEBM allowed.',
+    too_big: 'File is too large. Choose a video smaller than 50 MB.', bad_format: 'Invalid format. Choose an MP4, MOV or WEBM file.', empty_video: 'The file is empty. Choose another video.', upload_busy: 'Please wait until publishing finishes.', upload_failed: 'Could not publish the video. Try again.', upload_progress: 'Uploading', upload_processing: 'Video sent, waiting for the server…', previous_file: 'The previous video is still selected.',
     tags_suggest: 'Trending hashtags:', published: 'Creal published!',
     posts_title: 'Posts feed', composer_title_ph: 'Post title', composer_content_ph: "What's new? Share your thoughts…",
     publish_post: 'Publish', save_post: 'Save', cancel: 'Cancel', empty_posts: 'No posts yet. Be the first!',
@@ -101,7 +101,7 @@ const I18N = {
     nothing_found: 'Nothing found.', search_hint: 'Type a creator name, #hashtag or words from a post',
     shortcuts_title: 'Keyboard shortcuts', key_nav: 'Navigate feed', key_play: 'Pause / play',
     key_mute: 'Mute / unmute', key_like: 'Like', key_comments: 'Comments', key_search: 'Search', key_close: 'Close',
-    close: 'Close', confirm: 'Confirm', avatar_updated: 'Avatar updated!',
+    close: 'Close', confirm: 'Confirm', avatar_hint: 'Upload an avatar (up to 8 MB; animations use the first frame)', avatar_updated: 'Avatar updated!',
     km: 'K', mm: 'M', double_tap_hint: 'Double tap to like ❤',
   }
 };
@@ -147,14 +147,14 @@ function showToast(message, type = 'success') {
   setTimeout(() => { el.style.opacity = '0'; el.style.transform = 'translateX(110%)'; setTimeout(() => el.remove(), 450); }, 3800);
 }
 
-async function api(path, { method = 'GET', body = null, form = null } = {}) {
+async function api(path, { method = 'GET', body = null, form = null, silent = false } = {}) {
   const headers = { 'X-Requested-With': 'XMLHttpRequest', 'X-CSRF-Token': CSRF };
   let payload = null;
   if (form) payload = form;
   else if (body !== null) { headers['Content-Type'] = 'application/json'; payload = JSON.stringify(body); }
   let resp;
   try { resp = await fetch(path, { method, headers, body: payload }); }
-  catch (e) { showToast(t('error_network'), 'error'); throw e; }
+  catch (e) { if (!silent) showToast(t('error_network'), 'error'); throw e; }
   if (resp.status === 401) { window.location.href = '/login'; throw new Error('auth'); }
   let data = {};
   try { data = await resp.json(); } catch (e) { /* empty */ }
@@ -174,6 +174,8 @@ const state = {
   savedLoaded: false,
   unread: BOOT.unread || 0,
   uploadFile: null,
+  uploadPreviewUrl: null,
+  uploading: false,
 };
 function feedState(tab) {
   if (!state.feeds[tab]) state.feeds[tab] = { offset: 0, hasMore: true, loading: false, items: [] };
@@ -217,7 +219,7 @@ function createSlide(item, { modal = false } = {}) {
     <div class="video-card ${item.video_missing ? 'missing' : ''}">
       <video class="slide-bg" muted playsinline loop preload="metadata" src="${esc(item.video_url)}"></video>
       <video class="slide-video" playsinline loop preload="metadata" src="${esc(item.video_url)}"></video>
-      <div class="video-fallback"><i class="fas fa-film"></i><p>${t('video_missing')}</p></div>
+      <div class="video-fallback" role="status"><i class="fas fa-film"></i><p>${t('video_missing')}</p><button type="button" class="btn btn-ghost" data-act="retry-video">${t('retry')}</button></div>
       <div class="tap-feedback"><i class="fas fa-play"></i></div>
       <div class="pause-indicator"><i class="fas fa-play"></i></div>
       <div class="burst-layer"></div>
@@ -264,6 +266,7 @@ function createSlide(item, { modal = false } = {}) {
   video.muted = state.muted;
   bg.addEventListener('loadeddata', () => { try { bg.currentTime = 0.2; } catch (e) {} }, { once: true });
   video.addEventListener('error', () => card.classList.add('missing'));
+  video.addEventListener('loadeddata', () => card.classList.remove('missing'));
   video.addEventListener('timeupdate', () => {
     if (video.duration) slide.querySelector('.progress-fill').style.width = (video.currentTime / video.duration * 100) + '%';
   });
@@ -300,7 +303,12 @@ function createSlide(item, { modal = false } = {}) {
     const btn = ev.target.closest('[data-act]');
     if (!btn || !slide.contains(btn)) return;
     const act = btn.dataset.act;
-    if (act === 'like') doLike(slide);
+    if (act === 'retry-video') {
+      video.load();
+      bg.load();
+      if (slide.parentElement && slide.parentElement._active === slide) playSlide(slide);
+    }
+    else if (act === 'like') doLike(slide);
     else if (act === 'comments') openComments('creal', item.id);
     else if (act === 'bookmark') doBookmark(slide);
     else if (act === 'share') doShare(item);
@@ -395,10 +403,15 @@ function attachFeedObserver(container, { modal = false } = {}) {
 async function loadFeed(tab, { reset = false, focus = 0 } = {}) {
   const fs = feedState(tab);
   const container = $('#feedScroll');
-  if (!container || fs.loading || (!fs.hasMore && !reset)) return;
+  if (!container || (!reset && (fs.loading || !fs.hasMore || fs.error))) return;
+  const requestId = (container._feedRequest || 0) + 1;
+  container._feedRequest = requestId;
+  fs.requestId = requestId;
   fs.loading = true;
+  fs.error = false;
   if (reset) {
     fs.offset = 0; fs.hasMore = true; fs.items = [];
+    if (container._active) pauseSlide(container._active);
     if (container._io) container._io.disconnect();
     container.innerHTML = '<div class="slide skeleton-slide"><div class="skeleton-card"></div></div>';
     container._active = null;
@@ -406,9 +419,34 @@ async function loadFeed(tab, { reset = false, focus = 0 } = {}) {
   }
   const params = new URLSearchParams({ tab, offset: fs.offset, limit: 8 });
   if (focus) params.set('focus', focus);
-  const data = await api('/api/creals?' + params.toString());
-  fs.loading = false;
-  if (!data.success) { container.innerHTML = ''; return; }
+  let data;
+  try {
+    data = await api('/api/creals?' + params.toString(), { silent: true });
+  } catch (e) {
+    data = null;
+  } finally {
+    if (fs.requestId === requestId) fs.loading = false;
+  }
+  // A response from a previously selected tab must not replace the current feed.
+  if (container._feedRequest !== requestId) return;
+  if (!data || !data.success || !Array.isArray(data.items)) {
+    fs.error = true;
+    if (reset) container.innerHTML = '';
+    const previousError = container.querySelector('.feed-error');
+    if (previousError) previousError.remove();
+    const error = document.createElement('div');
+    error.className = 'feed-end feed-error';
+    error.setAttribute('role', 'alert');
+    error.innerHTML = `<i class="fas fa-circle-exclamation"></i><h3>${t('feed_error')}</h3>
+      <p>${t('feed_error_hint')}</p><button type="button" class="btn">${t('retry')}</button>`;
+    error.querySelector('button').addEventListener('click', () => {
+      fs.error = false;
+      error.remove();
+      loadFeed(tab, { reset, focus });
+    });
+    container.appendChild(error);
+    return;
+  }
   if (reset) container.innerHTML = '';
   const endEl = container.querySelector('.feed-end');
   if (endEl) endEl.remove();
@@ -442,7 +480,10 @@ async function loadFeed(tab, { reset = false, focus = 0 } = {}) {
   // автозапуск первого слайда
   if (reset && container._active === null) {
     const first = container.querySelector('.slide');
-    if (first) setTimeout(() => { container._active = first; playSlide(first); }, 120);
+    if (first) setTimeout(() => {
+      if (container._feedRequest !== requestId || !first.isConnected || state.view !== 'feed') return;
+      container._active = first; playSlide(first);
+    }, 120);
   }
 }
 
@@ -452,7 +493,7 @@ function setupFeedSentinel() {
   // дозагрузка при приближении к концу
   container.addEventListener('scroll', () => {
     const fs = feedState(state.feedTab);
-    if (fs.loading || !fs.hasMore) return;
+    if (fs.loading || !fs.hasMore || fs.error) return;
     if (container.scrollTop + container.clientHeight * 2.5 >= container.scrollHeight) loadFeed(state.feedTab);
   }, { passive: true });
 }
@@ -562,16 +603,31 @@ function commentHTML(c) {
     </div>
   </div>`;
 }
+function showSectionError(container, retry, { grid = false } = {}) {
+  container.innerHTML = `<div class="empty" role="alert" ${grid ? 'style="column-span:all"' : ''}>
+    <i class="fas fa-circle-exclamation"></i><p>${t('section_error')}</p>
+    <button type="button" class="btn btn-ghost">${t('retry')}</button></div>`;
+  container.querySelector('button').addEventListener('click', retry);
+}
+
 async function openComments(type, id) {
-  state.comments = { type, id };
+  const request = { type, id };
+  state.comments = request;
   const panel = $('#commentsPanel');
   const list = $('#commentsList');
   $('#notifPanel').classList.remove('open');
   panel.classList.add('open');
   list.innerHTML = '<div class="empty"><i class="fas fa-spinner fa-spin"></i></div>';
-  const d = await api(`/api/comments/${type}/${id}`);
+  let d;
+  try { d = await api(`/api/comments/${type}/${id}`, { silent: true }); } catch (e) { d = null; }
+  if (state.comments !== request) return;
+  if (!d || !d.success || !Array.isArray(d.comments)) {
+    $('#commentsTitle').textContent = t('comments_title');
+    showSectionError(list, () => openComments(type, id));
+    return;
+  }
   $('#commentsTitle').textContent = `${t('comments_title')} · ${d.comments_count ?? 0}`;
-  if (!d.success || !d.comments.length) {
+  if (!d.comments.length) {
     list.innerHTML = `<div class="empty"><i class="far fa-comments"></i><p>${t('no_comments')}</p></div>`;
   } else {
     list.innerHTML = d.comments.map(commentHTML).join('');
@@ -599,9 +655,15 @@ async function openNotifications() {
   closeComments();
   panel.classList.add('open');
   const body = $('#notifList');
+  const requestId = body._requestId = (body._requestId || 0) + 1;
   body.innerHTML = '<div class="empty"><i class="fas fa-spinner fa-spin"></i></div>';
-  const d = await api('/api/notifications');
-  if (!d.success) return;
+  let d;
+  try { d = await api('/api/notifications', { silent: true }); } catch (e) { d = null; }
+  if (body._requestId !== requestId || !panel.classList.contains('open')) return;
+  if (!d || !d.success || !Array.isArray(d.items)) {
+    showSectionError(body, openNotifications);
+    return;
+  }
   if (!d.items.length) {
     body.innerHTML = `<div class="empty"><i class="far fa-bell"></i><p>${t('no_notifs')}</p></div>`;
   } else {
@@ -617,14 +679,18 @@ async function openNotifications() {
       </div>`;
     }).join('');
   }
-  await api('/api/notifications/read', { method: 'POST' });
-  updateBadge(0);
+  try {
+    const result = await api('/api/notifications/read', { method: 'POST', silent: true });
+    if (result.success) updateBadge(0);
+  } catch (e) { /* Keep the unread badge when marking as read fails. */ }
 }
 function startNotifPolling() {
   setInterval(async () => {
     if ($('#notifPanel').classList.contains('open') || document.hidden) return;
-    const d = await api('/api/unread');
-    if (d.success) updateBadge(d.unread);
+    try {
+      const d = await api('/api/unread', { silent: true });
+      if (d.success) updateBadge(d.unread);
+    } catch (e) { /* Retry at the next poll. */ }
   }, 45000);
 }
 
@@ -764,10 +830,18 @@ function goTag(tag) {
 /* ---------------- Сохранённые ---------------- */
 async function loadSaved() {
   const grid = $('#savedGrid');
-  grid.innerHTML = '<div class="empty"><i class="fas fa-spinner fa-spin"></i></div>';
-  const d = await api('/api/creals?tab=saved&limit=50');
+  const requestId = grid._requestId = (grid._requestId || 0) + 1;
+  grid.innerHTML = '<div class="empty" style="column-span:all"><i class="fas fa-spinner fa-spin"></i></div>';
+  let d;
+  try { d = await api('/api/creals?tab=saved&limit=50', { silent: true }); } catch (e) { d = null; }
+  if (grid._requestId !== requestId) return;
+  if (!d || !d.success || !Array.isArray(d.items)) {
+    state.savedLoaded = false;
+    showSectionError(grid, loadSaved, { grid: true });
+    return;
+  }
   state.savedLoaded = true;
-  if (!d.items || !d.items.length) {
+  if (!d.items.length) {
     grid.innerHTML = `<div class="empty glass" style="column-span:all"><i class="far fa-bookmark"></i><h3>${t('empty_saved_title')}</h3><p>${t('empty_saved_sub')}</p>
       <button class="btn" onclick="void 0" id="goFeedBtn"><i class="fas fa-house"></i> ${t('feed')}</button></div>`;
     const b = $('#goFeedBtn'); if (b) b.addEventListener('click', () => showView('feed'));
@@ -935,14 +1009,28 @@ function closeFeedModal() {
 
 /* ---------------- Загрузка Creal ---------------- */
 function openUpload() {
+  if (state.uploading) { showToast(t('upload_busy'), 'info'); return; }
   resetUpload();
   $('#uploadModal').classList.add('open');
   document.body.style.overflow = 'hidden';
   loadTagSuggestions();
 }
-function closeUpload() { $('#uploadModal').classList.remove('open'); document.body.style.overflow = ''; }
+function closeUpload() {
+  if (state.uploading) { showToast(t('upload_busy'), 'info'); return; }
+  $('#uploadModal').classList.remove('open');
+  document.body.style.overflow = '';
+  resetUpload();
+}
 function resetUpload() {
   state.uploadFile = null;
+  if (state.uploadPreviewUrl) URL.revokeObjectURL(state.uploadPreviewUrl);
+  state.uploadPreviewUrl = null;
+  const preview = $('#uploadPreview video');
+  preview.removeAttribute('src');
+  preview.load();
+  $('#uploadStatus').textContent = '';
+  $('#uploadProgress').setAttribute('aria-valuenow', '0');
+  $('#uploadProgress').setAttribute('aria-label', t('upload_progress'));
   $('#videoFile').value = '';
   $('#dropZone').style.display = 'flex';
   $('#uploadPreview').classList.remove('show');
@@ -969,12 +1057,25 @@ async function loadTagSuggestions() {
   }));
 }
 function setUploadFile(file) {
-  if (!file) return;
+  if (!file || state.uploading) return;
   const ext = (file.name.split('.').pop() || '').toLowerCase();
-  if (!['mp4', 'mov', 'webm'].includes(ext)) { showToast(t('bad_format'), 'error'); return; }
-  if (file.size > 50 * 1024 * 1024) { showToast(t('too_big'), 'error'); return; }
+  let error = '';
+  if (!['mp4', 'mov', 'webm'].includes(ext)) error = t('bad_format');
+  else if (!file.size) error = t('empty_video');
+  else if (file.size >= 50 * 1024 * 1024) error = t('too_big');
+  if (error) {
+    $('#uploadStatus').textContent = error + (state.uploadFile ? ' ' + t('previous_file') : '');
+    $('#videoFile').value = '';
+    return;
+  }
+  $('#uploadStatus').textContent = '';
+  $('#uploadProgress').classList.remove('show');
+  if (state.uploadPreviewUrl) URL.revokeObjectURL(state.uploadPreviewUrl);
   state.uploadFile = file;
   const url = URL.createObjectURL(file);
+  state.uploadPreviewUrl = url;
+  // Allow selecting the same file again after an invalid replacement.
+  $('#videoFile').value = '';
   const pv = $('#uploadPreview video');
   pv.src = url;
   $('#uploadPreview').classList.add('show');
@@ -984,9 +1085,14 @@ function setUploadFile(file) {
   $('#publishCreal').disabled = false;
 }
 function publishCreal() {
-  if (!state.uploadFile) return;
+  if (!state.uploadFile || state.uploading) return;
+  state.uploading = true;
   const btn = $('#publishCreal');
   btn.disabled = true;
+  $('#changeVideo').disabled = true;
+  $('#uploadStatus').textContent = t('upload_progress') + ': 0%';
+  $('#uploadProgress .up-fill').style.width = '0%';
+  $('#uploadProgress').setAttribute('aria-valuenow', '0');
   btn.innerHTML = `<i class="fas fa-spinner fa-spin"></i> ${t('uploading')}`;
   const fd = new FormData();
   fd.append('video', state.uploadFile);
@@ -998,35 +1104,41 @@ function publishCreal() {
   xhr.setRequestHeader('X-CSRF-Token', CSRF);
   $('#uploadProgress').classList.add('show');
   xhr.upload.onprogress = ev => {
-    if (ev.lengthComputable) $('#uploadProgress .up-fill').style.width = Math.round(ev.loaded / ev.total * 100) + '%';
+    if (ev.lengthComputable && ev.total) {
+      const percent = Math.min(100, Math.round(ev.loaded / ev.total * 100));
+      $('#uploadProgress .up-fill').style.width = percent + '%';
+      $('#uploadProgress').setAttribute('aria-valuenow', String(percent));
+      $('#uploadStatus').textContent = percent === 100 ? t('upload_processing') : t('upload_progress') + ': ' + percent + '%';
+    }
   };
   xhr.onload = () => {
     let d = {};
     try { d = JSON.parse(xhr.responseText); } catch (e) {}
+    state.uploading = false;
+    $('#changeVideo').disabled = false;
     if (xhr.status === 200 && d.success) {
       showToast(d.message || t('published'));
       closeUpload();
       state.discover.loaded = false;
-      // добавляем в начало ленты «Для вас»
-      const fs = feedState('foryou');
-      const container = $('#feedScroll');
-      if (container && container.querySelector('.slide')) {
-        const slide = createSlide(d.creal);
-        container.prepend(slide);
-        if (container._io) container._io.observe(slide);
-        fs.items.unshift(d.creal);
-        container.scrollTo({ top: 0 });
-      } else { fs.hasMore = true; }
+      // Profile pages do not have a feed container.
+      if (IS_PROFILE) {
+        location.href = '/c/' + d.creal.id;
+        return;
+      }
+      state.feedTab = 'foryou';
+      $$('.feed-tab').forEach(tab => tab.classList.toggle('active', tab.dataset.tab === 'foryou'));
       showView('feed');
-      if (!container.querySelector('.slide')) loadFeed('foryou', { reset: true });
+      loadFeed('foryou', { reset: true, focus: d.creal.id });
     } else {
-      showToast(d.message || t('error_network'), 'error');
+      $('#uploadStatus').textContent = xhr.status === 413 ? t('too_big') : (d.message || t('upload_failed'));
       btn.disabled = false;
       btn.innerHTML = `<i class="fas fa-cloud-arrow-up"></i> ${t('publish')}`;
     }
   };
   xhr.onerror = () => {
-    showToast(t('error_network'), 'error');
+    state.uploading = false;
+    $('#changeVideo').disabled = false;
+    $('#uploadStatus').textContent = t('error_network');
     btn.disabled = false;
     btn.innerHTML = `<i class="fas fa-cloud-arrow-up"></i> ${t('publish')}`;
   };

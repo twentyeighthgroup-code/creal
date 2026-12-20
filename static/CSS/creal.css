@@ -661,6 +661,8 @@ select.form-control option { background-color: #001f3f; color: white; }
 .upload-progress { height: 8px; border-radius: 8px; background: rgba(255, 255, 255, 0.08); overflow: hidden; margin: 1rem 0; display: none; }
 .upload-progress.show { display: block; }
 .upload-progress .up-fill { height: 100%; width: 0%; background: linear-gradient(90deg, var(--accent-blue), var(--accent-gold)); transition: width 0.2s; border-radius: 8px; }
+.upload-status { color: var(--text-dim); font-size: 0.85rem; overflow-wrap: anywhere; }
+.upload-meta { flex-wrap: wrap; gap: 8px; overflow-wrap: anywhere; }
 .tag-suggest { display: flex; flex-wrap: wrap; gap: 7px; margin-top: 8px; }
 .tag-suggest button {
   padding: 0.25rem 0.8rem; border-radius: 50px; font-size: 0.78rem; cursor: pointer;
@@ -774,7 +776,7 @@ select.form-control option { background-color: #001f3f; color: white; }
 .lang-toggle-mini { display: none; }
 
 @media (max-width: 768px) {
-  :root { --sidebar-w: 0px; }
+  :root { --sidebar-w: 0px; --bottomnav-h: calc(60px + env(safe-area-inset-bottom, 0px)); }
   #sidebar { display: none; }
   #topbar { display: flex; }
   #topbar .nav-brand span { display: none; }
@@ -816,4 +818,13 @@ select.form-control option { background-color: #001f3f; color: white; }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; }
   html { scroll-behavior: auto; }
+}
+
+/* Keyboard focus and comfortable touch targets without changing the palette. */
+:where(button, a, input, textarea, select):focus-visible {
+  outline: 2px solid var(--accent-gold);
+  outline-offset: 3px;
+}
+@media (max-width: 768px) {
+  .panel-head .icon-btn, .modal-head .icon-btn { min-width: 44px; min-height: 44px; }
 }

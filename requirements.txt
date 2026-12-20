@@ -2,3 +2,4 @@ Flask
 Flask-SQLAlchemy
 gunicorn
 psycopg2-binary
+Pillow>=10.4,<14

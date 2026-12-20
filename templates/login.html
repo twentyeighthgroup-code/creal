@@ -34,10 +34,12 @@
       </div>
       <button type="submit" class="btn"><i class="fas fa-right-to-bracket"></i> <span data-i18n="login_btn">Войти</span></button>
     </form>
+    {% if demo_mode %}
     <div id="demoHint" class="demo-hint">
       <i class="fas fa-wand-magic-sparkles" style="color:var(--accent-blue)"></i>
       <span data-i18n-html="demo_hint">Демо-доступ: <code>tegcompany_admin</code> / <code>admin123</code> — нажмите, чтобы заполнить</span>
     </div>
+    {% endif %}
     <div class="auth-foot">
       <span data-i18n="no_account">Ещё нет аккаунта?</span> <a href="/register" data-i18n="register_link">Создать аккаунт</a>
     </div>

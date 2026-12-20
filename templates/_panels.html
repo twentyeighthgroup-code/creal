@@ -38,7 +38,7 @@
         <input id="searchInput" class="form-control" type="text" autocomplete="off" data-i18n-ph="search_ph" placeholder="Поиск людей, хэштегов, постов…">
         <i class="fas fa-magnifying-glass input-icon"></i>
       </div>
-      <button id="searchClose" class="icon-btn"><i class="fas fa-xmark"></i></button>
+      <button id="searchClose" class="icon-btn" data-i18n-title="close" title="Закрыть"><i class="fas fa-xmark"></i></button>
     </div>
     <div id="searchRecent"></div>
     <div id="searchResults"></div>
@@ -50,12 +50,12 @@
   <div class="modal-card">
     <div class="modal-head">
       <h3><i class="fas fa-clapperboard" style="color:var(--accent-gold)"></i> <span data-i18n="upload_title">Новый Creal</span></h3>
-      <button id="uploadClose" class="icon-btn"><i class="fas fa-xmark"></i></button>
+      <button id="uploadClose" class="icon-btn" data-i18n-title="close" title="Закрыть"><i class="fas fa-xmark"></i></button>
     </div>
     <div id="dropZone" class="dropzone">
       <i class="fas fa-cloud-arrow-up"></i>
       <b data-i18n="drop_hint">Перетащите видео сюда или нажмите</b>
-      <small data-i18n="drop_formats">MP4, MOV, WEBM · до 50 МБ · вертикальное 9:16 — идеально</small>
+      <small data-i18n="drop_formats">MP4, MOV, WEBM · до 50 МБ и 3 минут · вертикальное 9:16 — идеально</small>
     </div>
     <input id="videoFile" type="file" accept=".mp4,.mov,.webm,video/mp4,video/quicktime,video/webm" hidden>
     <div id="uploadPreview" class="upload-preview">
@@ -77,7 +77,8 @@
       </div>
     </div>
     <div id="tagSuggest" class="tag-suggest"></div>
-    <div id="uploadProgress" class="upload-progress"><div class="up-fill"></div></div>
+    <div id="uploadProgress" class="upload-progress" role="progressbar" aria-label="Upload progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><div class="up-fill"></div></div>
+    <p id="uploadStatus" class="upload-status" role="status" aria-live="polite"></p>
     <button id="publishCreal" class="btn btn-gold" style="width:100%;margin-top:1rem" disabled>
       <i class="fas fa-cloud-arrow-up"></i> <span data-i18n="publish">Опубликовать</span>
     </button>
@@ -86,7 +87,7 @@
 
 <!-- Модальная лента (просмотр из сетки) -->
 <div id="feedModal" class="modal">
-  <button id="fmClose" class="icon-btn fm-close"><i class="fas fa-xmark"></i></button>
+  <button id="fmClose" class="icon-btn fm-close" data-i18n-title="close" title="Закрыть"><i class="fas fa-xmark"></i></button>
   <div class="fm-wrap"><div id="fmScroll" class="fm-scroll"></div></div>
 </div>
 
@@ -95,7 +96,7 @@
   <div class="modal-card" style="max-width:480px">
     <div class="modal-head">
       <h3><i class="fas fa-pen" style="color:var(--accent-gold)"></i> <span data-i18n="edit">Редактировать</span></h3>
-      <button id="postEditClose" class="icon-btn"><i class="fas fa-xmark"></i></button>
+      <button id="postEditClose" class="icon-btn" data-i18n-title="close" title="Закрыть"><i class="fas fa-xmark"></i></button>
     </div>
     <form id="postEditForm">
       <div class="form-group">
@@ -114,7 +115,7 @@
   <div class="modal-card" style="max-width:420px">
     <div class="modal-head">
       <h3><i class="fas fa-keyboard" style="color:var(--accent-gold)"></i> <span data-i18n="shortcuts_title">Горячие клавиши</span></h3>
-      <button id="shortcutsClose" class="icon-btn"><i class="fas fa-xmark"></i></button>
+      <button id="shortcutsClose" class="icon-btn" data-i18n-title="close" title="Закрыть"><i class="fas fa-xmark"></i></button>
     </div>
     <table class="shortcuts-table">
       <tr><td><kbd>↑</kbd> <kbd>↓</kbd> / <kbd>J</kbd> <kbd>K</kbd></td><td data-i18n="key_nav">Листать ленту</td></tr>

@@ -6,6 +6,10 @@ import random
 import hashlib
 import threading
 import urllib.request
+import warnings
+import shutil
+import tempfile
+from io import BytesIO
 from datetime import datetime, timedelta
 from functools import wraps
 
@@ -14,7 +18,8 @@ from flask import (Flask, render_template, request, redirect, url_for, session,
 from flask_sqlalchemy import SQLAlchemy
 from sqlalchemy import inspect as sa_inspect, text
 from werkzeug.security import generate_password_hash, check_password_hash
-from werkzeug.utils import secure_filename
+from video_processing import process_video, InvalidVideo, VideoUnavailable
+from PIL import Image, ImageOps, UnidentifiedImageError
 
 app = Flask(__name__)
 
@@ -33,6 +38,8 @@ def _secret_key():
         return f.read().strip()
 
 app.config['SECRET_KEY'] = _secret_key()
+# Демо-аккаунты и контент включаются только явно, для локального знакомства.
+app.config['DEMO_MODE'] = os.environ.get('CREAL_DEMO_MODE', '0') == '1'
 app.config['SQLALCHEMY_DATABASE_URI'] = os.environ.get('DATABASE_URL', 'sqlite:///users.db')
 app.config['SQLALCHEMY_TRACK_MODIFICATIONS'] = False
 app.config['UPLOAD_FOLDER'] = os.path.join(app.root_path, 'static', 'uploads')
@@ -349,6 +356,13 @@ def all_tags():
 # --- CSRF ---
 @app.before_request
 def _csrf():
+    # Старые сессии демо-аккаунтов с известным паролем тоже нельзя использовать
+    # после переключения в обычный режим. Сами данные при этом не удаляются.
+    if not app.config['DEMO_MODE'] and session.get('username') in DEMO_PASSWORDS:
+        user = User.query.filter_by(username=session['username']).first()
+        if user and _demo_account_uses_default(user):
+            session.pop('username', None)
+            session.pop('language', None)
     if 'csrf' not in session:
         session['csrf'] = uuid.uuid4().hex
     if request.method == 'POST':
@@ -361,7 +375,7 @@ def _csrf():
 
 @app.context_processor
 def _inject():
-    return {'csrf_token': lambda: session.get('csrf', '')}
+    return {'csrf_token': lambda: session.get('csrf', ''), 'demo_mode': app.config['DEMO_MODE']}
 
 
 @app.after_request
@@ -388,6 +402,13 @@ DEMO_USERS = [
     ('dan_pixel', 'dan12345', 'Dan Pixel', False, 'Снимаю, монтирую, живу в кадре 🎬 #cinema'),
     ('mira', 'mira12345', 'Mira Wave', False, 'Океан, музыка и вайб 🌊 #nature'),
 ]
+
+DEMO_PASSWORDS = {username: password for username, password, *_ in DEMO_USERS}
+
+
+def _demo_account_uses_default(user):
+    default = DEMO_PASSWORDS.get(user.username)
+    return bool(default and check_password_hash(user.password, default))
 
 
 def _seed_base():
@@ -597,6 +618,8 @@ def register():
             error = 'Имя: только латиница, цифры, _ и . (3–30 символов)'
         elif len(password) < 6:
             error = 'Минимум 6 символов для пароля!'
+        elif not app.config['DEMO_MODE'] and DEMO_PASSWORDS.get(username) == password:
+            error = 'Выберите другой пароль: этот пароль используется для демонстрации.'
         elif User.query.filter_by(username=username).first():
             error = 'Имя занято!'
         else:
@@ -622,7 +645,8 @@ def login():
     if request.method == 'POST':
         user = User.query.filter_by(username=request.form.get('username', '').strip()).first()
         is_ajax = request.headers.get('X-Requested-With') == 'XMLHttpRequest'
-        if user and check_password_hash(user.password, request.form.get('password', '')):
+        if (user and check_password_hash(user.password, request.form.get('password', ''))
+                and (app.config['DEMO_MODE'] or not _demo_account_uses_default(user))):
             session['username'] = user.username
             session['language'] = user.language
             if is_ajax:
@@ -782,14 +806,36 @@ def upload_creal():
     desc = request.form.get('description', '').strip()[:500]
     sound = request.form.get('sound_title', '').strip()[:80]
     if file and file.filename and allowed_file(file.filename, ALLOWED_VIDEO):
-        name, ext = os.path.splitext(secure_filename(file.filename))
-        unique_filename = f'creal_{uuid.uuid4().hex[:10]}{ext.lower()}'
-        file.save(upload_path(unique_filename))
-        user = current_user()
-        c = Creal(video_filename=unique_filename, description=desc, author=user.username,
-                  sound_title=sound or f'Оригинальный звук — {user.display_name or user.username}')
-        db.session.add(c)
-        db.session.commit()
+        ext = file.filename.rsplit('.', 1)[1].lower()
+        unique_filename = f'creal_{uuid.uuid4().hex}.mp4'
+        destination = upload_path(unique_filename)
+        try:
+            # Исходник никогда не помещается в публичный каталог.
+            with tempfile.TemporaryDirectory(prefix='creal-video-') as workdir:
+                source = os.path.join(workdir, 'input.' + ext)
+                file.save(source)
+                if os.path.getsize(source) == 0:
+                    raise InvalidVideo('Empty video')
+                processed = process_video(workdir, ext)
+                # Файл после перекодирования публикуется под случайным именем.
+                shutil.copyfile(processed, destination)
+            user = current_user()
+            c = Creal(video_filename=unique_filename, description=desc, author=user.username,
+                      sound_title=sound or f'Оригинальный звук — {user.display_name or user.username}')
+            db.session.add(c)
+            db.session.commit()
+        except (InvalidVideo, VideoUnavailable) as exc:
+            status = 503 if isinstance(exc, VideoUnavailable) else 400
+            message = ('Обработка видео временно недоступна. Попробуйте позже.' if status == 503 else
+                       'Не удалось обработать видео. Проверьте формат, длительность (до 3 минут) и размеры.')
+            return jsonify({'success': False, 'message': message}), status
+        except Exception:
+            db.session.rollback()
+            try:
+                os.remove(destination)
+            except OSError:
+                pass
+            raise
         return jsonify({'success': True, 'message': 'Creal успешно опубликован!', 'creal': creal_item(c, user)})
     return jsonify({'success': False, 'message': 'Ошибка загрузки. Разрешены только MP4, MOV, WEBM (до 50 МБ).'})
 
@@ -964,13 +1010,46 @@ def upload_avatar():
         file.stream.seek(0)
         if size > 8 * 1024 * 1024:
             return jsonify({'success': False, 'message': 'Аватар до 8 МБ, пожалуйста.'})
-        name, ext = os.path.splitext(secure_filename(file.filename))
-        unique_filename = f'{name[:40]}_{uuid.uuid4().hex[:8]}{ext.lower()}'
-        file.save(upload_path(unique_filename))
+        if size == 0:
+            return jsonify({'success': False, 'message': 'Файл изображения пуст.'})
+        extension = file.filename.rsplit('.', 1)[1].lower()
+        formats = {'png': 'PNG', 'jpg': 'JPEG', 'jpeg': 'JPEG', 'gif': 'GIF', 'webp': 'WEBP'}
+        try:
+            # Проверяем настоящий формат и декодируем первый кадр. Повторная запись
+            # удаляет посторонние данные и метаданные из публичного файла.
+            with warnings.catch_warnings():
+                warnings.simplefilter('error', Image.DecompressionBombWarning)
+                with Image.open(file.stream) as image:
+                    if image.format != formats[extension]:
+                        raise ValueError('image format does not match extension')
+                    if image.width > 4096 or image.height > 4096 or image.width * image.height > 16_000_000:
+                        raise ValueError('image dimensions too large')
+                    image.verify()
+                file.stream.seek(0)
+                with Image.open(file.stream) as image:
+                    image.seek(0)
+                    avatar = ImageOps.exif_transpose(image).convert('RGBA')
+                    data = BytesIO()
+                    avatar.save(data, format='PNG')
+        except (UnidentifiedImageError, OSError, ValueError, SyntaxError,
+                Image.DecompressionBombWarning, Image.DecompressionBombError):
+            return jsonify({'success': False, 'message': 'Некорректное изображение или слишком большие размеры (максимум 4096 × 4096 и 16 Мп).'}), 400
+        unique_filename = f'avatar_{uuid.uuid4().hex}.png'
+        path = upload_path(unique_filename)
         user = current_user()
         old = user.avatar_filename
-        user.avatar_filename = unique_filename
-        db.session.commit()
+        try:
+            with open(path, 'wb') as output:
+                output.write(data.getvalue())
+            user.avatar_filename = unique_filename
+            db.session.commit()
+        except Exception:
+            db.session.rollback()
+            try:
+                os.remove(path)
+            except OSError:
+                pass
+            raise
         if old and old != 'default.png' and not User.query.filter_by(avatar_filename=old).first():
             try:
                 os.remove(upload_path(old))
@@ -1159,8 +1238,9 @@ def err403(e):
 
 
 # --- ЗАПУСК ---
-_seed_thread = threading.Thread(target=seed_all, daemon=True)
-_seed_thread.start()
+if app.config['DEMO_MODE']:
+    _seed_thread = threading.Thread(target=seed_all, daemon=True)
+    _seed_thread.start()
 
 if __name__ == '__main__':
     app.run(host='0.0.0.0', port=5000, debug=False)
