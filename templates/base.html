@@ -1,0 +1,41 @@
+
+<!DOCTYPE html>
+<html lang="{{ session.get('language', 'ru') }}">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="theme-color" content="#050a14">
+  <meta name="description" content="Creal — короткие видео и идеи. Социальная сеть нового поколения от Tegcompany.">
+  <meta name="csrf-token" content="{{ csrf_token() }}">
+  <title>{% block title %}Creal | Tegcompany{% endblock %}</title>
+  <link rel="icon" type="image/png" href="{{ url_for('static', filename='logo.png') }}">
+  <link rel="apple-touch-icon" href="{{ url_for('static', filename='logo.png') }}">
+  <link rel="manifest" href="{{ url_for('static', filename='manifest.json') }}">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/creal.css') }}?v=2.0">
+</head>
+<body class="{% block bodyclass %}{% endblock %}">
+  <div id="particles-js"></div>
+  {% block content %}{% endblock %}
+  <div id="toastContainer" class="toast-container"></div>
+
+  <script src="https://cdn.jsdelivr.net/npm/particles.js@2.0.0/particles.min.js"></script>
+  <script>
+    if (window.particlesJS) particlesJS("particles-js", {
+      particles: {
+        number: { value: 36, density: { enable: true, value_area: 900 } },
+        color: { value: "#ffcc33" },
+        shape: { type: "circle" },
+        opacity: { value: 0.25, random: true },
+        size: { value: 3, random: true },
+        line_linked: { enable: true, distance: 150, color: "#4cc9f0", opacity: 0.08, width: 1 },
+        move: { enable: true, speed: 0.7, direction: "none", random: true, out_mode: "out" }
+      },
+      interactivity: { detect_on: "canvas", events: { onhover: { enable: false }, onclick: { enable: false } } },
+      retina_detect: true
+    });
+  </script>
+  {% block scripts %}{% endblock %}
+</body>
+</html>
