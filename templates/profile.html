@@ -1,0 +1,80 @@
+
+{% extends 'base.html' %}
+{% block title %}{{ boot.profile.display_name }} — Creal{% endblock %}
+{% block content %}
+{% include '_nav.html' %}
+
+<main id="content">
+  <div class="profile-wrap">
+    <div class="profile-banner"></div>
+    <div class="profile-head glass">
+      <div class="ph-top">
+        <div class="ph-avatar">
+          <img id="pfAvatar" src="/avatar/ghost.svg" alt="">
+          <label id="pfAvatarUpload" for="avatarInput" style="display:none"><i class="fas fa-camera"></i></label>
+          <input id="avatarInput" type="file" accept="image/png,image/jpeg,image/gif,image/webp">
+        </div>
+        <div class="ph-id">
+          <h1 id="pfName" class="ph-name"></h1>
+          <div id="pfHandle" class="ph-handle"></div>
+        </div>
+        <div id="pfActions" class="ph-actions"></div>
+      </div>
+      <p id="pfBio" class="ph-bio"></p>
+      <div id="pfStats" class="ph-stats"></div>
+    </div>
+
+    <div id="pfTabs" class="profile-tabs"></div>
+    <div class="profile-grid-wrap">
+      <div id="pfGrid" class="masonry"></div>
+      <div id="pfPosts" class="posts-wrap" style="display:none"></div>
+    </div>
+  </div>
+</main>
+
+<!-- Редактирование профиля -->
+<div id="editModal" class="modal">
+  <div class="modal-card" style="max-width:460px">
+    <div class="modal-head">
+      <h3><i class="fas fa-pen" style="color:var(--accent-gold)"></i> <span data-i18n="edit_profile">Редактировать профиль</span></h3>
+      <button id="editClose" class="icon-btn"><i class="fas fa-xmark"></i></button>
+    </div>
+    <form id="editProfileForm">
+      <div class="form-group">
+        <label class="form-label" data-i18n="display_name">Отображаемое имя</label>
+        <input id="edName" class="form-control" type="text" maxlength="50">
+      </div>
+      <div class="form-group">
+        <label class="form-label">Bio</label>
+        <textarea id="edBio" class="form-control" rows="3" maxlength="300" data-i18n-ph="bio_ph" placeholder="Расскажите о себе…"></textarea>
+      </div>
+      <div class="form-group">
+        <label class="form-label" data-i18n="language">Язык интерфейса</label>
+        <select id="edLang" class="form-control">
+          <option value="ru">🇷🇺 Русский</option>
+          <option value="en">🇬🇧 English</option>
+        </select>
+      </div>
+      <button type="submit" class="btn" style="width:100%"><i class="fas fa-check"></i> <span data-i18n="save_changes">Сохранить</span></button>
+    </form>
+  </div>
+</div>
+
+<!-- Подписчики / подписки -->
+<div id="connModal" class="modal">
+  <div class="modal-card" style="max-width:440px">
+    <div class="modal-head">
+      <h3 id="connTitle"></h3>
+      <button id="connClose" class="icon-btn"><i class="fas fa-xmark"></i></button>
+    </div>
+    <div id="connList"></div>
+  </div>
+</div>
+
+{% include '_panels.html' %}
+{% endblock %}
+
+{% block scripts %}
+<script>window.CREAL_BOOT = {{ boot|tojson }};</script>
+<script src="{{ url_for('static', filename='js/creal.js') }}?v=2.0"></script>
+{% endblock %}
