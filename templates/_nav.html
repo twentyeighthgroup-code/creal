@@ -1,0 +1,62 @@
+
+<!-- Сайдбар (десктоп) -->
+<aside id="sidebar">
+  <a href="/" class="nav-brand">
+    <img src="{{ url_for('static', filename='logo.png') }}" alt="Creal">
+    <span>Creal</span>
+  </a>
+  <button class="side-search" data-open-search>
+    <i class="fas fa-magnifying-glass"></i> <span data-i18n="search">Поиск</span>
+  </button>
+  <nav class="side-nav">
+    <button class="side-item active" data-view="feed"><i class="fas fa-house"></i> <span data-i18n="feed">Лента</span></button>
+    <button class="side-item" data-view="discover"><i class="fas fa-compass"></i> <span data-i18n="discover">Интересное</span></button>
+    <button class="side-item" data-view="posts"><i class="fas fa-newspaper"></i> <span data-i18n="posts">Посты</span></button>
+    <button class="side-item" data-view="saved"><i class="fas fa-bookmark"></i> <span data-i18n="saved">Сохранённые</span></button>
+    <button class="side-item" data-open-notifs data-opens-panel>
+      <i class="fas fa-bell"></i> <span data-i18n="notifications">Уведомления</span>
+      <span class="badge notif-badge hidden">0</span>
+    </button>
+    <a class="side-item profile-link" href="#"><i class="fas fa-user"></i> <span data-i18n="profile">Профиль</span></a>
+  </nav>
+  <button id="uploadBtn" class="btn btn-gold" data-open-upload><i class="fas fa-plus"></i> <span data-i18n="create">Создать</span></button>
+  <div class="side-foot">
+    <a id="sideUser" class="side-user" href="#">
+      <img src="/avatar/ghost.svg" alt="">
+      <div class="su-meta">
+        <div class="su-name"></div>
+        <div class="su-handle"></div>
+      </div>
+    </a>
+    <div class="side-foot-row">
+      <button class="lang-toggle" data-lang-toggle title="RU / EN">RU · EN</button>
+      <form action="/logout" method="POST" style="margin:0">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <button type="submit" class="icon-btn" data-i18n-title="logout" title="Выйти"><i class="fas fa-arrow-right-from-bracket"></i></button>
+      </form>
+    </div>
+  </div>
+</aside>
+
+<!-- Шапка (мобильные) -->
+<header id="topbar">
+  <a href="/" class="nav-brand">
+    <img src="{{ url_for('static', filename='logo.png') }}" alt="Creal">
+    <span>Creal</span>
+  </a>
+  <div style="display:flex;gap:8px">
+    <button class="icon-btn" data-open-search><i class="fas fa-magnifying-glass"></i></button>
+  </div>
+</header>
+
+<!-- Нижняя навигация (мобильные) -->
+<nav id="bottomnav">
+  <button class="bn-item active" data-view="feed"><i class="fas fa-house"></i><span data-i18n="feed">Лента</span></button>
+  <button class="bn-item" data-view="discover"><i class="fas fa-compass"></i><span data-i18n="discover">Интересное</span></button>
+  <button class="bn-item" data-open-upload><span class="bn-plus"><i class="fas fa-plus"></i></span></button>
+  <button class="bn-item" data-open-notifs data-opens-panel>
+    <i class="fas fa-bell"></i><span data-i18n="notifications">Уведомления</span>
+    <span class="badge notif-badge hidden">0</span>
+  </button>
+  <a class="bn-item profile-link" href="#"><i class="fas fa-user"></i><span data-i18n="profile">Профиль</span></a>
+</nav>
