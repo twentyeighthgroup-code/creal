@@ -1,0 +1,74 @@
+
+{% extends 'base.html' %}
+{% block title %}Creal | Tegcompany{% endblock %}
+{% block content %}
+{% include '_nav.html' %}
+
+<main id="content">
+  <!-- Вкладки ленты -->
+  <div class="feed-tabs">
+    <div class="ft-inner">
+      <button class="feed-tab active" data-tab="foryou" data-i18n="foryou">Для вас</button>
+      <button class="feed-tab" data-tab="following" data-i18n="following">Подписки</button>
+    </div>
+  </div>
+
+  <!-- Вертикальная лента Creals -->
+  <section id="view-feed" class="view active">
+    <div id="feedScroll"></div>
+    <div class="feed-hints">
+      <button id="feedUp" class="icon-btn" title="↑"><i class="fas fa-chevron-up"></i></button>
+      <button id="feedDown" class="icon-btn" title="↓"><i class="fas fa-chevron-down"></i></button>
+      <button id="shortcutsHint" class="icon-btn" title="?"><i class="fas fa-keyboard"></i></button>
+    </div>
+  </section>
+
+  <!-- Интересное -->
+  <section id="view-discover" class="view">
+    <div class="view-pad">
+      <h2 id="discoverTitle" class="section-title"><i class="fas fa-compass"></i> Интересное</h2>
+      <div id="tagChips" class="tag-chips"></div>
+      <h3 class="section-title" style="font-size:1.05rem"><i class="fas fa-crown"></i> <span data-i18n="creators">Авторы</span></h3>
+      <div id="creatorRow" class="creator-row"></div>
+      <div id="discoverGrid" class="masonry"></div>
+    </div>
+  </section>
+
+  <!-- Посты -->
+  <section id="view-posts" class="view">
+    <div class="view-pad posts-wrap">
+      <h2 class="section-title"><i class="fas fa-newspaper"></i> <span data-i18n="posts_title">Лента постов</span></h2>
+      <form id="postComposer" class="composer glass">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <div class="form-group">
+          <input type="text" name="title" class="form-control" maxlength="100" required data-i18n-ph="composer_title_ph" placeholder="Заголовок публикации">
+        </div>
+        <div class="form-group">
+          <textarea name="content" class="form-control" rows="3" maxlength="5000" required data-i18n-ph="composer_content_ph" placeholder="Что нового? Поделитесь мыслями…"></textarea>
+        </div>
+        <div style="display:flex;gap:10px">
+          <button type="submit" class="btn"><i class="fas fa-paper-plane"></i> <span id="composerBtnLabel" data-i18n="publish_post">Опубликовать</span></button>
+          <button type="button" id="cancelEdit" class="btn btn-ghost" style="display:none" data-i18n="cancel">Отмена</button>
+        </div>
+      </form>
+      <div id="postsList"></div>
+      <div id="postsSentinel" style="height:2px"></div>
+    </div>
+  </section>
+
+  <!-- Сохранённые -->
+  <section id="view-saved" class="view">
+    <div class="view-pad">
+      <h2 class="section-title"><i class="fas fa-bookmark"></i> <span data-i18n="saved_title">Сохранённые</span></h2>
+      <div id="savedGrid" class="masonry"></div>
+    </div>
+  </section>
+</main>
+
+{% include '_panels.html' %}
+{% endblock %}
+
+{% block scripts %}
+<script>window.CREAL_BOOT = {{ boot|tojson }};</script>
+<script src="{{ url_for('static', filename='js/creal.js') }}?v=2.0"></script>
+{% endblock %}
