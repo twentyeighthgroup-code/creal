@@ -1,0 +1,129 @@
+
+<!-- Комментарии -->
+<div id="commentsPanel" class="panel">
+  <div class="panel-head">
+    <h3 id="commentsTitle" data-i18n="comments_title">Комментарии</h3>
+    <button id="commentsClose" class="icon-btn" data-i18n-title="close" title="Закрыть"><i class="fas fa-xmark"></i></button>
+  </div>
+  <div id="commentsList" class="panel-body"></div>
+  <div class="panel-foot">
+    <div class="emoji-row">
+      <button type="button">😂</button><button type="button">❤️</button><button type="button">🔥</button>
+      <button type="button">👏</button><button type="button">😍</button><button type="button">😮</button>
+      <button type="button">🙏</button><button type="button">💙</button>
+    </div>
+    <form id="commentForm" class="comment-form">
+      <input id="commentInput" type="text" maxlength="500" autocomplete="off" data-i18n-ph="comment_ph" placeholder="Добавить комментарий…">
+      <button type="submit" class="icon-btn" style="background:linear-gradient(90deg,var(--accent-blue),var(--accent-gold));color:#001226;border:none" data-i18n-title="send" title="Отправить">
+        <i class="fas fa-paper-plane"></i>
+      </button>
+    </form>
+  </div>
+</div>
+
+<!-- Уведомления -->
+<div id="notifPanel" class="panel">
+  <div class="panel-head">
+    <h3 data-i18n="notif_title">Уведомления</h3>
+    <button id="notifClose" class="icon-btn" data-i18n-title="close" title="Закрыть"><i class="fas fa-xmark"></i></button>
+  </div>
+  <div id="notifList" class="panel-body"></div>
+</div>
+
+<!-- Поиск -->
+<div id="searchOverlay">
+  <div class="search-box">
+    <div class="search-input-row">
+      <div class="input-wrapper">
+        <input id="searchInput" class="form-control" type="text" autocomplete="off" data-i18n-ph="search_ph" placeholder="Поиск людей, хэштегов, постов…">
+        <i class="fas fa-magnifying-glass input-icon"></i>
+      </div>
+      <button id="searchClose" class="icon-btn"><i class="fas fa-xmark"></i></button>
+    </div>
+    <div id="searchRecent"></div>
+    <div id="searchResults"></div>
+  </div>
+</div>
+
+<!-- Загрузка Creal -->
+<div id="uploadModal" class="modal">
+  <div class="modal-card">
+    <div class="modal-head">
+      <h3><i class="fas fa-clapperboard" style="color:var(--accent-gold)"></i> <span data-i18n="upload_title">Новый Creal</span></h3>
+      <button id="uploadClose" class="icon-btn"><i class="fas fa-xmark"></i></button>
+    </div>
+    <div id="dropZone" class="dropzone">
+      <i class="fas fa-cloud-arrow-up"></i>
+      <b data-i18n="drop_hint">Перетащите видео сюда или нажмите</b>
+      <small data-i18n="drop_formats">MP4, MOV, WEBM · до 50 МБ · вертикальное 9:16 — идеально</small>
+    </div>
+    <input id="videoFile" type="file" accept=".mp4,.mov,.webm,video/mp4,video/quicktime,video/webm" hidden>
+    <div id="uploadPreview" class="upload-preview">
+      <video controls muted playsinline></video>
+      <div class="upload-meta">
+        <span id="uploadFileName"></span>
+        <span id="uploadFileSize"></span>
+        <button id="changeVideo" type="button" class="btn btn-ghost btn-sm"><i class="fas fa-rotate"></i> <span data-i18n="change_video">Заменить видео</span></button>
+      </div>
+    </div>
+    <div class="form-group" style="margin-top:1.1rem">
+      <textarea id="crealDesc" class="form-control" rows="3" maxlength="500" data-i18n-ph="desc_ph" placeholder="Опишите ваш Creal… Добавьте #хэштеги, чтобы попасть в тренды"></textarea>
+      <span id="descCounter" class="char-counter">0/500</span>
+    </div>
+    <div class="form-group">
+      <div class="input-wrapper">
+        <input id="soundTitle" class="form-control" type="text" maxlength="80" data-i18n-ph="sound_ph" placeholder="Название звука (необязательно)">
+        <i class="fas fa-music input-icon"></i>
+      </div>
+    </div>
+    <div id="tagSuggest" class="tag-suggest"></div>
+    <div id="uploadProgress" class="upload-progress"><div class="up-fill"></div></div>
+    <button id="publishCreal" class="btn btn-gold" style="width:100%;margin-top:1rem" disabled>
+      <i class="fas fa-cloud-arrow-up"></i> <span data-i18n="publish">Опубликовать</span>
+    </button>
+  </div>
+</div>
+
+<!-- Модальная лента (просмотр из сетки) -->
+<div id="feedModal" class="modal">
+  <button id="fmClose" class="icon-btn fm-close"><i class="fas fa-xmark"></i></button>
+  <div class="fm-wrap"><div id="fmScroll" class="fm-scroll"></div></div>
+</div>
+
+<!-- Редактирование поста -->
+<div id="postEditModal" class="modal">
+  <div class="modal-card" style="max-width:480px">
+    <div class="modal-head">
+      <h3><i class="fas fa-pen" style="color:var(--accent-gold)"></i> <span data-i18n="edit">Редактировать</span></h3>
+      <button id="postEditClose" class="icon-btn"><i class="fas fa-xmark"></i></button>
+    </div>
+    <form id="postEditForm">
+      <div class="form-group">
+        <input id="peTitle" class="form-control" type="text" maxlength="100" required data-i18n-ph="composer_title_ph" placeholder="Заголовок публикации">
+      </div>
+      <div class="form-group">
+        <textarea id="peContent" class="form-control" rows="5" maxlength="5000" required data-i18n-ph="composer_content_ph" placeholder="Что нового?"></textarea>
+      </div>
+      <button type="submit" class="btn" style="width:100%"><i class="fas fa-check"></i> <span data-i18n="save_post">Сохранить</span></button>
+    </form>
+  </div>
+</div>
+
+<!-- Горячие клавиши -->
+<div id="shortcutsModal" class="modal">
+  <div class="modal-card" style="max-width:420px">
+    <div class="modal-head">
+      <h3><i class="fas fa-keyboard" style="color:var(--accent-gold)"></i> <span data-i18n="shortcuts_title">Горячие клавиши</span></h3>
+      <button id="shortcutsClose" class="icon-btn"><i class="fas fa-xmark"></i></button>
+    </div>
+    <table class="shortcuts-table">
+      <tr><td><kbd>↑</kbd> <kbd>↓</kbd> / <kbd>J</kbd> <kbd>K</kbd></td><td data-i18n="key_nav">Листать ленту</td></tr>
+      <tr><td><kbd>Space</kbd></td><td data-i18n="key_play">Пауза / воспроизведение</td></tr>
+      <tr><td><kbd>M</kbd></td><td data-i18n="key_mute">Звук вкл/выкл</td></tr>
+      <tr><td><kbd>L</kbd></td><td data-i18n="key_like">Лайк</td></tr>
+      <tr><td><kbd>C</kbd></td><td data-i18n="key_comments">Комментарии</td></tr>
+      <tr><td><kbd>/</kbd> / <kbd>Ctrl+K</kbd></td><td data-i18n="key_search">Поиск</td></tr>
+      <tr><td><kbd>Esc</kbd></td><td data-i18n="key_close">Закрыть окно</td></tr>
+    </table>
+  </div>
+</div>
