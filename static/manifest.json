@@ -1,0 +1,12 @@
+{
+  "name": "Creal — Tegcompany",
+  "short_name": "Creal",
+  "description": "Короткие видео и идеи. Социальная сеть нового поколения.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#050a14",
+  "theme_color": "#050a14",
+  "icons": [
+    { "src": "/static/logo.png", "sizes": "any", "type": "image/png", "purpose": "any" }
+  ]
+}
