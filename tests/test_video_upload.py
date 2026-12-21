@@ -59,6 +59,39 @@ class VideoUploadTest(unittest.TestCase):
         self.assertTrue(output.name.endswith('.mp4'))
         self.assertEqual(len(list(Path(self.tmp.name).iterdir())), 1)
 
+    def test_rate_limit_returns_retry_after_and_never_starts_processing(self):
+        with patch.dict(self.app.config, VIDEO_UPLOAD_LIMIT=1, VIDEO_UPLOAD_WINDOW=600), \
+                patch.object(creal, 'process_video', side_effect=creal.InvalidVideo('bad')) as process:
+            self.assertEqual(self.upload().status_code, 400)
+            response = self.upload()
+            self.assertEqual(response.status_code, 429)
+            self.assertEqual(response.json['code'], 'rate')
+            self.assertGreater(int(response.headers['Retry-After']), 0)
+            self.assertEqual(process.call_count, 1)
+
+    def test_busy_response_does_not_consume_rate_and_recovers(self):
+        with patch.dict(self.app.config, VIDEO_UPLOAD_SLOTS=1):
+            token = creal._acquire_video_upload(1)
+            try:
+                with patch.object(creal, 'process_video', side_effect=creal.InvalidVideo('bad')) as process:
+                    result = self.upload()
+                    self.assertEqual(result.status_code, 503)
+                    self.assertEqual(result.json['code'], 'busy')
+                    self.assertEqual(result.headers['Retry-After'], '15')
+                    process.assert_not_called()
+            finally:
+                creal._release_video_upload(token)
+            with patch.object(creal, 'process_video', side_effect=creal.InvalidVideo('bad')):
+                self.assertEqual(self.upload().status_code, 400)
+
+    def test_slot_is_released_after_processing_exception(self):
+        with patch.dict(self.app.config, VIDEO_UPLOAD_SLOTS=1), \
+                patch.object(creal, 'process_video', side_effect=RuntimeError('unexpected')):
+            with self.assertRaises(RuntimeError):
+                self.upload()
+            token = creal._acquire_video_upload(1)
+            creal._release_video_upload(token)
+
     def test_sandbox_unavailable_does_not_publish_input(self):
         with patch.object(creal, 'process_video', side_effect=creal.VideoUnavailable('missing')):
             result = self.upload()

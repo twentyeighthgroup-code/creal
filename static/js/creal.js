@@ -33,7 +33,8 @@ const I18N = {
     comment_ph: 'Добавить комментарий…', send: 'Отправить',
     upload_title: 'Новый Creal', drop_hint: 'Перетащите видео сюда или нажмите', drop_formats: 'MP4, MOV, WEBM · до 50 МБ и 3 минут · вертикальное 9:16 — идеально',
     change_video: 'Заменить видео', desc_ph: 'Опишите ваш Creal… Добавьте #хэштеги, чтобы попасть в тренды',
-    sound_ph: 'Название звука (необязательно)', publish: 'Опубликовать', uploading: 'Публикация…',
+    sound_ph: 'Название звука (необязательно)', desc_label: 'Описание видео', sound_label: 'Название звука', publish: 'Опубликовать', uploading: 'Публикация…',
+    upload_rate: 'Слишком много попыток загрузки.', upload_server_busy: 'Сервер обрабатывает другие видео.', retry_seconds: 'Повторите через', seconds_unit: 'сек.',
     too_big: 'Файл слишком большой. Выберите видео меньше 50 МБ.', bad_format: 'Неверный формат. Выберите MP4, MOV или WEBM.', empty_video: 'Файл пуст. Выберите другое видео.', upload_busy: 'Дождитесь завершения публикации.', upload_failed: 'Не удалось опубликовать видео. Попробуйте ещё раз.', upload_progress: 'Загрузка', upload_processing: 'Видео отправлено, ожидаем ответ сервера…', previous_file: 'Предыдущее видео осталось выбранным.',
     tags_suggest: 'Популярные хэштеги:', published: 'Creal опубликован!',
     posts_title: 'Лента постов', composer_title_ph: 'Заголовок публикации', composer_content_ph: 'Что нового? Поделитесь мыслями…',
@@ -78,7 +79,8 @@ const I18N = {
     comment_ph: 'Add a comment…', send: 'Send',
     upload_title: 'New Creal', drop_hint: 'Drag a video here or click', drop_formats: 'MP4, MOV, WEBM · up to 50 MB and 3 minutes · vertical 9:16 is perfect',
     change_video: 'Replace video', desc_ph: 'Describe your Creal… Add #hashtags to trend',
-    sound_ph: 'Sound name (optional)', publish: 'Publish', uploading: 'Publishing…',
+    sound_ph: 'Sound name (optional)', desc_label: 'Video description', sound_label: 'Sound name', publish: 'Publish', uploading: 'Publishing…',
+    upload_rate: 'Too many upload attempts.', upload_server_busy: 'The server is processing other videos.', retry_seconds: 'Try again in', seconds_unit: 'sec.',
     too_big: 'File is too large. Choose a video smaller than 50 MB.', bad_format: 'Invalid format. Choose an MP4, MOV or WEBM file.', empty_video: 'The file is empty. Choose another video.', upload_busy: 'Please wait until publishing finishes.', upload_failed: 'Could not publish the video. Try again.', upload_progress: 'Uploading', upload_processing: 'Video sent, waiting for the server…', previous_file: 'The previous video is still selected.',
     tags_suggest: 'Trending hashtags:', published: 'Creal published!',
     posts_title: 'Posts feed', composer_title_ph: 'Post title', composer_content_ph: "What's new? Share your thoughts…",
@@ -111,6 +113,7 @@ function applyI18n(root = document) {
   root.querySelectorAll('[data-i18n]').forEach(el => { el.textContent = t(el.dataset.i18n); });
   root.querySelectorAll('[data-i18n-ph]').forEach(el => { el.placeholder = t(el.dataset.i18nPh); });
   root.querySelectorAll('[data-i18n-title]').forEach(el => { el.title = t(el.dataset.i18nTitle); });
+  root.querySelectorAll('[data-i18n-label]').forEach(el => { el.setAttribute('aria-label', t(el.dataset.i18nLabel)); });
 }
 
 /* ---------------- Утилиты ---------------- */
@@ -175,6 +178,7 @@ const state = {
   unread: BOOT.unread || 0,
   uploadFile: null,
   uploadPreviewUrl: null,
+  uploadReturnFocus: null,
   uploading: false,
 };
 function feedState(tab) {
@@ -696,7 +700,10 @@ function startNotifPolling() {
 
 /* ---------------- Поиск ---------------- */
 let searchTimer = null;
+let searchRequest = 0;
 function openSearch() {
+  clearTimeout(searchTimer);
+  searchRequest++;
   $('#searchOverlay').classList.add('open');
   document.body.style.overflow = 'hidden';
   const inp = $('#searchInput');
@@ -705,7 +712,12 @@ function openSearch() {
   $('#searchResults').innerHTML = `<div class="empty"><i class="fas fa-magnifying-glass"></i><p>${t('search_hint')}</p></div>`;
   setTimeout(() => inp.focus(), 60);
 }
-function closeSearch() { $('#searchOverlay').classList.remove('open'); document.body.style.overflow = ''; }
+function closeSearch() {
+  clearTimeout(searchTimer);
+  searchRequest++;
+  $('#searchOverlay').classList.remove('open');
+  document.body.style.overflow = '';
+}
 function getRecent() { try { return JSON.parse(localStorage.getItem('creal_recent') || '[]'); } catch (e) { return []; } }
 function addRecent(q) {
   if (!q.trim()) return;
@@ -719,14 +731,25 @@ function renderRecent() {
   box.innerHTML = `<div class="search-group"><h4>${t('recent')} · <a href="#" id="clearRecent" style="font-size:0.75rem">${t('clear')}</a></h4>
     <div class="recent-tags">${r.map(q => `<button class="tag-chip" data-q="${esc(q)}"><i class="fas fa-clock-rotate-left"></i> ${esc(q)}</button>`).join('')}</div></div>`;
   $('#clearRecent').addEventListener('click', ev => { ev.preventDefault(); localStorage.removeItem('creal_recent'); renderRecent(); });
-  box.querySelectorAll('[data-q]').forEach(b => b.addEventListener('click', () => { $('#searchInput').value = b.dataset.q; runSearch(b.dataset.q); }));
+  box.querySelectorAll('[data-q]').forEach(b => b.addEventListener('click', () => {
+    clearTimeout(searchTimer);
+    $('#searchInput').value = b.dataset.q;
+    runSearch(b.dataset.q);
+  }));
 }
 async function runSearch(q) {
   const box = $('#searchResults');
+  const requestId = ++searchRequest;
   if (!q.trim()) { box.innerHTML = `<div class="empty"><i class="fas fa-magnifying-glass"></i><p>${t('search_hint')}</p></div>`; renderRecent(); return; }
   $('#searchRecent').innerHTML = '';
-  const d = await api('/api/search?q=' + encodeURIComponent(q));
-  if (!d.success) return;
+  box.innerHTML = '<div class="empty" role="status"><i class="fas fa-spinner fa-spin"></i></div>';
+  let d;
+  try { d = await api('/api/search?q=' + encodeURIComponent(q), { silent: true }); } catch (e) { d = null; }
+  if (requestId !== searchRequest) return;
+  if (!d || !d.success || !Array.isArray(d.users) || !Array.isArray(d.tags) || !Array.isArray(d.posts)) {
+    showSectionError(box, () => { if ($('#searchInput').value === q) runSearch(q); });
+    return;
+  }
   let html = '';
   if (d.users.length) {
     html += `<div class="search-group"><h4>${t('users_group')}</h4>` + d.users.map(u => `
@@ -782,8 +805,19 @@ function bindGrid(container, tabName) {
 }
 async function loadDiscover(force = false) {
   if (state.discover.loaded && !force) { renderDiscoverTag(); return; }
-  const d = await api('/api/trending');
-  if (!d.success) return;
+  const grid = $('#discoverGrid');
+  const requestId = state.discover.requestId = (state.discover.requestId || 0) + 1;
+  // Invalidate any in-flight hashtag result while the whole section reloads.
+  grid._discoverRequest = (grid._discoverRequest || 0) + 1;
+  grid.innerHTML = '<div class="empty" style="column-span:all" role="status"><i class="fas fa-spinner fa-spin"></i></div>';
+  let d;
+  try { d = await api('/api/trending', { silent: true }); } catch (e) { d = null; }
+  if (state.discover.requestId !== requestId) return;
+  if (!d || !d.success || !Array.isArray(d.tags) || !Array.isArray(d.creators) || !Array.isArray(d.grid)) {
+    state.discover.loaded = false;
+    showSectionError(grid, () => loadDiscover(true), { grid: true });
+    return;
+  }
   state.discover.data = d;
   state.discover.loaded = true;
   const chips = $('#tagChips');
@@ -804,12 +838,19 @@ async function renderDiscoverTag() {
   const grid = $('#discoverGrid');
   const title = $('#discoverTitle');
   const tag = state.discover.tag;
+  const requestId = grid._discoverRequest = (grid._discoverRequest || 0) + 1;
   if (tag) {
     title.innerHTML = `<i class="fas fa-hashtag"></i> ${esc(tag)} <button class="btn btn-ghost btn-sm" id="clearTag" style="margin-left:8px"><i class="fas fa-xmark"></i> ${t('all_tags')}</button>`;
     $('#clearTag').addEventListener('click', () => goTag(null));
     grid.innerHTML = '<div class="empty"><i class="fas fa-spinner fa-spin"></i></div>';
-    const d = await api('/api/creals?tab=' + encodeURIComponent('tag:' + tag) + '&limit=50');
-    grid.innerHTML = d.items && d.items.length ? d.items.map(tileHTML).join('') : `<div class="empty" style="column-span:all"><i class="fas fa-hashtag"></i><p>${t('empty_tag')}</p></div>`;
+    let d;
+    try { d = await api('/api/creals?tab=' + encodeURIComponent('tag:' + tag) + '&limit=50', { silent: true }); } catch (e) { d = null; }
+    if (grid._discoverRequest !== requestId || state.discover.tag !== tag) return;
+    if (!d || !d.success || !Array.isArray(d.items)) {
+      showSectionError(grid, renderDiscoverTag, { grid: true });
+      return;
+    }
+    grid.innerHTML = d.items.length ? d.items.map(tileHTML).join('') : `<div class="empty" style="column-span:all"><i class="fas fa-hashtag"></i><p>${t('empty_tag')}</p></div>`;
     bindGrid(grid, 'tag:' + tag);
   } else {
     title.innerHTML = `<i class="fas fa-compass"></i> ${t('discover_title')}`;
@@ -823,7 +864,6 @@ function goTag(tag) {
   state.discover.tag = tag || null;
   if (IS_PROFILE) { location.href = tag ? '/tag/' + encodeURIComponent(tag) : '/'; return; }
   showView('discover', { push: false });
-  renderDiscoverTag();
   history.replaceState(null, '', tag ? '/tag/' + encodeURIComponent(tag) : '/');
 }
 
@@ -1010,16 +1050,36 @@ function closeFeedModal() {
 /* ---------------- Загрузка Creal ---------------- */
 function openUpload() {
   if (state.uploading) { showToast(t('upload_busy'), 'info'); return; }
+  state.uploadReturnFocus = document.activeElement;
   resetUpload();
   $('#uploadModal').classList.add('open');
   document.body.style.overflow = 'hidden';
-  loadTagSuggestions();
+  $('#dropZone').focus();
+  loadTagSuggestions().catch(() => {});
 }
 function closeUpload() {
   if (state.uploading) { showToast(t('upload_busy'), 'info'); return; }
   $('#uploadModal').classList.remove('open');
   document.body.style.overflow = '';
   resetUpload();
+  const previous = state.uploadReturnFocus;
+  state.uploadReturnFocus = null;
+  if (previous && previous.isConnected && typeof previous.focus === 'function') previous.focus();
+}
+function trapUploadFocus(ev) {
+  const modal = $('#uploadModal');
+  const focusable = Array.from(modal.querySelectorAll(
+    'button:not([disabled]), a[href], input:not([disabled]):not([type=hidden]), textarea:not([disabled]), select:not([disabled]), video[controls], [tabindex]:not([tabindex="-1"])'
+  )).filter(el => el.getClientRects().length > 0);
+  const first = focusable[0], last = focusable[focusable.length - 1];
+  if (!first) { ev.preventDefault(); modal.focus(); return; }
+  if (!modal.contains(document.activeElement) || (ev.shiftKey && document.activeElement === first)) {
+    ev.preventDefault();
+    (ev.shiftKey ? last : first).focus();
+  } else if (!ev.shiftKey && document.activeElement === last) {
+    ev.preventDefault();
+    first.focus();
+  }
 }
 function resetUpload() {
   state.uploadFile = null;
@@ -1083,6 +1143,8 @@ function setUploadFile(file) {
   $('#uploadFileName').textContent = file.name;
   $('#uploadFileSize').textContent = (file.size / 1024 / 1024).toFixed(1) + ' MB';
   $('#publishCreal').disabled = false;
+  // The drop zone is hidden after selection; keep keyboard focus in the dialog.
+  $('#changeVideo').focus();
 }
 function publishCreal() {
   if (!state.uploadFile || state.uploading) return;
@@ -1130,7 +1192,13 @@ function publishCreal() {
       showView('feed');
       loadFeed('foryou', { reset: true, focus: d.creal.id });
     } else {
-      $('#uploadStatus').textContent = xhr.status === 413 ? t('too_big') : (d.message || t('upload_failed'));
+      if (d.code === 'rate' || d.code === 'busy') {
+        const seconds = Number(xhr.getResponseHeader('Retry-After'));
+        const hint = Number.isFinite(seconds) && seconds > 0 ? ` ${t('retry_seconds')} ${Math.ceil(seconds)} ${t('seconds_unit')}` : '';
+        $('#uploadStatus').textContent = t(d.code === 'rate' ? 'upload_rate' : 'upload_server_busy') + hint;
+      } else {
+        $('#uploadStatus').textContent = xhr.status === 413 ? t('too_big') : (d.message || t('upload_failed'));
+      }
       btn.disabled = false;
       btn.innerHTML = `<i class="fas fa-cloud-arrow-up"></i> ${t('publish')}`;
     }
@@ -1352,6 +1420,7 @@ function setupGlobal() {
   $('#searchClose').addEventListener('click', closeSearch);
   $('#searchInput').addEventListener('input', ev => {
     clearTimeout(searchTimer);
+    searchRequest++;
     searchTimer = setTimeout(() => runSearch(ev.target.value), 260);
   });
   $('#searchInput').addEventListener('keydown', ev => { if (ev.key === 'Enter') addRecent(ev.target.value); });
@@ -1398,7 +1467,14 @@ function setupGlobal() {
   // горячие клавиши
   $('#shortcutsClose').addEventListener('click', () => $('#shortcutsModal').classList.remove('open'));
   document.addEventListener('keydown', ev => {
-    const typing = /^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement.tagName);
+    if ($('#uploadModal').classList.contains('open')) {
+      if (ev.key === 'Escape') { ev.preventDefault(); closeUpload(); }
+      else if (ev.key === 'Tab') trapUploadFocus(ev);
+      return;
+    }
+    const active = document.activeElement;
+    const typing = /^(INPUT|TEXTAREA|SELECT)$/.test(active.tagName) || active.isContentEditable;
+    const activatingControl = /^(BUTTON|A)$/.test(active.tagName) && (ev.key === ' ' || ev.key === 'Enter');
     if (ev.key === 'Escape') {
       if ($('#searchOverlay').classList.contains('open')) closeSearch();
       else if ($('#feedModal').classList.contains('open')) closeFeedModal();
@@ -1409,7 +1485,7 @@ function setupGlobal() {
       else { closeComments(); $('#notifPanel').classList.remove('open'); }
       return;
     }
-    if (typing) return;
+    if (typing || activatingControl) return;
     if ((ev.ctrlKey || ev.metaKey) && ev.key.toLowerCase() === 'k') { ev.preventDefault(); openSearch(); return; }
     if (ev.key === '/') { ev.preventDefault(); openSearch(); return; }
     if (ev.key === '?') { $('#shortcutsModal').classList.add('open'); return; }
