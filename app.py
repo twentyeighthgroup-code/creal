@@ -9,6 +9,7 @@ import urllib.request
 import warnings
 import shutil
 import tempfile
+import time
 from io import BytesIO
 from datetime import datetime, timedelta
 from functools import wraps
@@ -40,6 +41,18 @@ def _secret_key():
 app.config['SECRET_KEY'] = _secret_key()
 # Демо-аккаунты и контент включаются только явно, для локального знакомства.
 app.config['DEMO_MODE'] = os.environ.get('CREAL_DEMO_MODE', '0') == '1'
+
+
+def _positive_config(name, default, maximum):
+    value = int(os.environ.get(name, str(default)))
+    if not 1 <= value <= maximum:
+        raise ValueError(f'{name} must be between 1 and {maximum}')
+    return value
+
+
+app.config['VIDEO_UPLOAD_LIMIT'] = _positive_config('CREAL_VIDEO_UPLOAD_LIMIT', 5, 1000)
+app.config['VIDEO_UPLOAD_WINDOW'] = _positive_config('CREAL_VIDEO_UPLOAD_WINDOW', 600, 86400)
+app.config['VIDEO_UPLOAD_SLOTS'] = _positive_config('CREAL_VIDEO_UPLOAD_SLOTS', 2, 16)
 app.config['SQLALCHEMY_DATABASE_URI'] = os.environ.get('DATABASE_URL', 'sqlite:///users.db')
 app.config['SQLALCHEMY_TRACK_MODIFICATIONS'] = False
 app.config['UPLOAD_FOLDER'] = os.path.join(app.root_path, 'static', 'uploads')
@@ -68,6 +81,18 @@ class User(db.Model):
     bio = db.Column(db.String(300), default='')
     verified = db.Column(db.Boolean, default=False)
     created_at = db.Column(db.DateTime, default=datetime.utcnow)
+
+
+class VideoUploadRate(db.Model):
+    user_id = db.Column(db.Integer, db.ForeignKey('user.id', ondelete='CASCADE'), primary_key=True)
+    window_start = db.Column(db.BigInteger, nullable=False)
+    attempts = db.Column(db.Integer, nullable=False)
+
+
+class VideoUploadSlot(db.Model):
+    id = db.Column(db.Integer, primary_key=True)
+    token = db.Column(db.String(32), nullable=False, default='')
+    expires_at = db.Column(db.BigInteger, nullable=False, default=0)
 
 
 class Post(db.Model):
@@ -797,8 +822,79 @@ def api_delete_creal(creal_id):
     return jsonify({'success': True, 'message': 'Creal удалён.'})
 
 
+class VideoUploadRejected(Exception):
+    def __init__(self, code, retry_after):
+        self.code = code
+        self.retry_after = retry_after
+
+
+def _acquire_video_upload(user_id, *, engine=None):
+    """Atomically reserve one global slot and one per-user attempt across workers."""
+    now = int(time.time())
+    window = app.config['VIDEO_UPLOAD_WINDOW']
+    start = now - now % window
+    limit = app.config['VIDEO_UPLOAD_LIMIT']
+    token = uuid.uuid4().hex
+    # Raising inside begin() rolls the rate increment back when there is no slot.
+    with (engine or db.engine).begin() as conn:
+        changed = conn.execute(text("""
+            INSERT INTO video_upload_rate (user_id, window_start, attempts)
+            VALUES (:user_id, :start, 1)
+            ON CONFLICT (user_id) DO UPDATE SET
+                window_start = :start,
+                attempts = CASE WHEN video_upload_rate.window_start != :start
+                                THEN 1 ELSE video_upload_rate.attempts + 1 END
+            WHERE video_upload_rate.window_start != :start OR video_upload_rate.attempts < :limit
+            RETURNING user_id
+        """), {'user_id': user_id, 'start': start, 'limit': limit}).first()
+        if not changed:
+            raise VideoUploadRejected('rate', max(1, start + window - now))
+        for slot in range(1, app.config['VIDEO_UPLOAD_SLOTS'] + 1):
+            conn.execute(text("""
+                INSERT INTO video_upload_slot (id, token, expires_at) VALUES (:id, '', 0)
+                ON CONFLICT (id) DO NOTHING
+            """), {'id': slot})
+            reserved = conn.execute(text("""
+                UPDATE video_upload_slot SET token = :token, expires_at = :expires
+                WHERE id = :id AND expires_at <= :now
+            """), {'id': slot, 'token': token, 'expires': now + 600, 'now': now})
+            if reserved.rowcount == 1:
+                return token
+        raise VideoUploadRejected('busy', 15)
+
+
+def _release_video_upload(token, *, engine=None):
+    with (engine or db.engine).begin() as conn:
+        conn.execute(text("""
+            UPDATE video_upload_slot SET token = '', expires_at = 0 WHERE token = :token
+        """), {'token': token})
+
+
+def limit_video_upload(f):
+    @wraps(f)
+    def decorated(*args, **kwargs):
+        user = current_user()
+        if not user:
+            return jsonify({'success': False, 'code': 'auth', 'message': 'Сессия истекла. Войдите снова.'}), 401
+        try:
+            token = _acquire_video_upload(user.id)
+        except VideoUploadRejected as exc:
+            message = ('Слишком много попыток загрузки. Попробуйте позже.' if exc.code == 'rate' else
+                       'Сервер обрабатывает другие видео. Попробуйте позже.')
+            response = jsonify({'success': False, 'code': exc.code, 'message': message})
+            response.status_code = 429 if exc.code == 'rate' else 503
+            response.headers['Retry-After'] = str(exc.retry_after)
+            return response
+        try:
+            return f(*args, **kwargs)
+        finally:
+            _release_video_upload(token)
+    return decorated
+
+
 @app.route('/upload_creal', methods=['POST'])
 @login_required
+@limit_video_upload
 def upload_creal():
     if 'video' not in request.files:
         return jsonify({'success': False, 'message': 'Видео не выбрано.'})

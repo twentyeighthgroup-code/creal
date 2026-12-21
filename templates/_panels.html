@@ -46,17 +46,17 @@
 </div>
 
 <!-- Загрузка Creal -->
-<div id="uploadModal" class="modal">
+<div id="uploadModal" class="modal" role="dialog" aria-modal="true" aria-labelledby="uploadTitle" tabindex="-1">
   <div class="modal-card">
     <div class="modal-head">
-      <h3><i class="fas fa-clapperboard" style="color:var(--accent-gold)"></i> <span data-i18n="upload_title">Новый Creal</span></h3>
+      <h3 id="uploadTitle"><i class="fas fa-clapperboard" style="color:var(--accent-gold)"></i> <span data-i18n="upload_title">Новый Creal</span></h3>
       <button id="uploadClose" class="icon-btn" data-i18n-title="close" title="Закрыть"><i class="fas fa-xmark"></i></button>
     </div>
-    <div id="dropZone" class="dropzone">
+    <button id="dropZone" class="dropzone" type="button" aria-describedby="uploadFormats">
       <i class="fas fa-cloud-arrow-up"></i>
       <b data-i18n="drop_hint">Перетащите видео сюда или нажмите</b>
-      <small data-i18n="drop_formats">MP4, MOV, WEBM · до 50 МБ и 3 минут · вертикальное 9:16 — идеально</small>
-    </div>
+      <small id="uploadFormats" data-i18n="drop_formats">MP4, MOV, WEBM · до 50 МБ и 3 минут · вертикальное 9:16 — идеально</small>
+    </button>
     <input id="videoFile" type="file" accept=".mp4,.mov,.webm,video/mp4,video/quicktime,video/webm" hidden>
     <div id="uploadPreview" class="upload-preview">
       <video controls muted playsinline></video>
@@ -67,12 +67,12 @@
       </div>
     </div>
     <div class="form-group" style="margin-top:1.1rem">
-      <textarea id="crealDesc" class="form-control" rows="3" maxlength="500" data-i18n-ph="desc_ph" placeholder="Опишите ваш Creal… Добавьте #хэштеги, чтобы попасть в тренды"></textarea>
+      <textarea id="crealDesc" aria-label="Описание видео" data-i18n-label="desc_label" class="form-control" rows="3" maxlength="500" data-i18n-ph="desc_ph" placeholder="Опишите ваш Creal… Добавьте #хэштеги, чтобы попасть в тренды"></textarea>
       <span id="descCounter" class="char-counter">0/500</span>
     </div>
     <div class="form-group">
       <div class="input-wrapper">
-        <input id="soundTitle" class="form-control" type="text" maxlength="80" data-i18n-ph="sound_ph" placeholder="Название звука (необязательно)">
+        <input id="soundTitle" aria-label="Название звука" data-i18n-label="sound_label" class="form-control" type="text" maxlength="80" data-i18n-ph="sound_ph" placeholder="Название звука (необязательно)">
         <i class="fas fa-music input-icon"></i>
       </div>
     </div>
